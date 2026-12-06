@@ -26,7 +26,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--clay)}
 
 /* ---------- Màn hình camera ---------- */
 #app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:var(--night)}
-.top{display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 8px;gap:4px;flex:none}
+.top{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 8px;gap:4px;flex:none}
 .cb{width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex:none}
 .cb i{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center}
 .cb svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -35,13 +35,13 @@ input:focus,textarea:focus,select:focus{border-color:var(--clay)}
 .ttl .t{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .ttl .t:after{content:"";display:inline-block;width:7px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 0 4px 8px}
 .ttl .s{font-size:12px;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.frame{position:relative;background:#000}
+.stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.frame{position:relative;background:#000;overflow:hidden;flex:none}
 #view{display:block;touch-action:none}
 #video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.quick{position:absolute;left:0;right:0;top:0;display:flex;gap:6px;justify-content:center;padding:10px;overflow-x:auto;scrollbar-width:none}
+.quick{position:absolute;left:0;right:0;top:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px}
 .quick::-webkit-scrollbar{display:none}
-.qp{flex:none;min-height:36px;padding:8px 12px;border-radius:18px;background:rgba(0,0,0,.5);color:#fff;font-size:13px;font-weight:500;white-space:nowrap}
+.qp{flex:none;min-height:34px;padding:7px 11px;border-radius:17px;background:rgba(0,0,0,.5);color:#fff;font-size:12px;font-weight:500;white-space:nowrap}
 .qp.on{background:#fff;color:var(--ink)}
 .rec{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:var(--danger);padding:4px 12px;border-radius:16px;font-weight:600;font-size:14px;display:none}
 .count{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;font-size:64px;font-weight:500}
@@ -51,22 +51,22 @@ input:focus,textarea:focus,select:focus{border-color:var(--clay)}
 .after{position:absolute;left:10px;right:10px;bottom:10px;background:var(--card);color:var(--ink);border-radius:20px;display:none;align-items:center;gap:10px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 .after img{width:48px;height:48px;object-fit:cover;border-radius:12px}
 .after .grow{flex:1;font-size:14px}
-.panel{flex:none;padding:8px 16px 10px;display:flex;flex-direction:column;align-items:center}
+.panel{flex:none;padding:6px 16px 8px;display:flex;flex-direction:column;align-items:center}
 .zooms{display:flex;gap:2px;padding:3px;border-radius:24px;background:rgba(255,255,255,.1)}
-.zb{width:40px;height:40px;border-radius:50%;font-size:12px;font-weight:500}
+.zb{width:36px;height:36px;border-radius:50%;font-size:12px;font-weight:500}
 .zb.on{background:rgba(255,255,255,.22);color:var(--clayLight)}
-.bottom{width:100%;display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.bottom{width:100%;display:flex;align-items:center;justify-content:space-between;margin-top:4px}
 .thumb{width:52px;height:52px;border-radius:14px;border:1.5px solid rgba(255,255,255,.35);background:#222 center/cover no-repeat}
-.shutter{width:78px;height:78px;border-radius:50%;border:4px solid #fff;display:flex;align-items:center;justify-content:center}
-.shutter i{display:block;width:62px;height:62px;border-radius:50%;background:#fff;transition:all .15s}
+.shutter{width:72px;height:72px;border-radius:50%;border:4px solid #fff;display:flex;align-items:center;justify-content:center}
+.shutter i{display:block;width:58px;height:58px;border-radius:50%;background:#fff;transition:all .15s}
 .shutter.video i{background:var(--danger)}
 .shutter.recording i{background:var(--danger);width:28px;height:28px;border-radius:6px}
 .shutter.busy i{background:rgba(255,255,255,.5)}
-.modes{display:flex;gap:4px;margin-top:8px}
-.modes button{min-height:36px;padding:8px 18px;border-radius:18px;font-size:13px;letter-spacing:1px;font-weight:500;color:rgba(255,255,255,.7)}
+.modes{display:flex;gap:4px;margin-top:6px}
+.modes button{min-height:34px;padding:7px 18px;border-radius:18px;font-size:13px;letter-spacing:1px;font-weight:500;color:rgba(255,255,255,.7)}
 .modes button.on{background:rgba(255,255,255,.16);color:var(--clayLight);font-weight:600}
-.chips{width:100%;display:flex;gap:8px;margin-top:10px}
-.chip{flex:1;min-height:40px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.85);border-radius:14px;padding:10px 12px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.chips{width:100%;display:flex;gap:8px;margin-top:8px}
+.chip{flex:1;min-width:0;min-height:38px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.85);border-radius:14px;padding:10px 12px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 
 /* ---------- Nút chung ---------- */
 .btn{background:var(--ink);color:#fff;font-weight:500;border-radius:14px;padding:12px 16px;white-space:nowrap;min-height:48px}
@@ -173,7 +173,7 @@ input[type=range]{padding:0;background:none;border:0;accent-color:var(--clay);ma
       <div class="loading" id="loading"><div class="spin"></div></div>
       <div class="quick" id="quick">
         <button class="qp" id="bFlash">Đèn: Tắt</button>
-        <button class="qp" id="bTimer">Hẹn giờ: Tắt</button>
+        <button class="qp" id="bTimer">Hẹn giờ</button>
         <button class="qp" id="bRatio">4:3</button>
         <button class="qp" id="bGrid">Lưới</button>
       </div>

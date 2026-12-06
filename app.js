@@ -602,7 +602,7 @@ function refreshUI() {
   $('bFlash').textContent = 'Đèn: ' + (S.torch ? 'Bật' : 'Tắt');
   $('bFlash').classList.toggle('on', !!S.torch && !!caps.torch);
   $('bTimer').style.display = videoMode ? 'none' : '';
-  $('bTimer').textContent = 'Hẹn giờ: ' + (S.timerSec ? S.timerSec + ' giây' : 'Tắt');
+  $('bTimer').textContent = S.timerSec ? 'Hẹn giờ: ' + S.timerSec + ' giây' : 'Hẹn giờ';
   $('bTimer').classList.toggle('on', S.timerSec > 0);
   $('bRatio').textContent = S.aspect169 ? '16:9' : '4:3';
   $('bGrid').classList.toggle('on', S.showGrid);
@@ -640,6 +640,8 @@ $('bGal').onclick = () => { if (!recording) openGallery() };
 $('cProj').onclick = () => { if (!recording) projectDialog() };
 $('cLoc').onclick = () => { if (!recording) openLocations() };
 window.addEventListener('resize', () => setTimeout(layoutView, 200));
+window.addEventListener('orientationchange', () => setTimeout(layoutView, 300));
+if (window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(layoutView, 200));
 
 // ================= Hộp thoại =================
 function dlg(html, bind) { $('dlgBox').innerHTML = html; $('dlg').classList.add('show'); if (bind) bind($('dlgBox')) }
