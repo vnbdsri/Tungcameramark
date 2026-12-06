@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cài Tungcameramark trên iPhone</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{--ivory:#F5F4EE;--card:#fff;--line:#E6E3DA;--ink:#1F1E1D;--ink2:#5E5D59;--clay:#D97757;--clay2:#C15F3C;--claySoft:#F6E3DA}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ivory);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
+    padding:calc(24px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom))}
+  main{max-width:460px;margin:0 auto}
+  .head{text-align:center;margin-bottom:22px}
+  .head img{width:84px;height:84px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+  h1{font-size:24px;margin:14px 0 4px}
+  .sub{color:var(--ink2);margin:0}
+  .btn{display:block;text-align:center;background:var(--clay);color:#fff;text-decoration:none;font-weight:600;
+    padding:15px;border-radius:14px;font-size:17px;margin:20px 0 8px}
+  .btn:active{background:var(--clay2)}
+  .hint{text-align:center;color:var(--ink2);font-size:14px;margin:0 0 22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+  .card h2{font-size:16px;margin:0 0 10px}
+  ol{margin:0;padding-left:22px}
+  li{margin:6px 0}
+  b{font-weight:600}
+  .warn{display:none;background:var(--claySoft);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:16px}
+  a.link{color:var(--clay2)}
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <img src="apple-touch-icon.png" alt="">
+    <h1>Tungcameramark</h1>
+    <p class="sub">Camera có dấu thời gian, tọa độ GPS và địa chỉ</p>
+  </div>
+
+  <div class="warn" id="notSafari">Hãy mở trang này bằng <b>Safari</b> để cài đặt. Bấm giữ địa chỉ trang, chọn Sao chép, rồi dán vào Safari.</div>
+
+  <a class="btn" href="Tungcameramark.mobileconfig">Cài đặt ứng dụng</a>
+  <p class="hint">Miễn phí, không cần App Store</p>
+
+  <div class="card">
+    <h2>Các bước cài</h2>
+    <ol>
+      <li>Bấm <b>Cài đặt ứng dụng</b> ở trên, rồi bấm <b>Cho phép</b>.</li>
+      <li>Mở ứng dụng <b>Cài đặt</b> của iPhone, bấm dòng <b>Đã tải về hồ sơ</b> ở gần đầu trang.</li>
+      <li>Bấm <b>Cài đặt</b>, nhập mật mã iPhone, rồi bấm <b>Cài đặt</b> thêm một lần nữa.</li>
+      <li>Ra màn hình chính, mở <b>Tungcameramark</b>, bấm <b>Mở camera</b> và cho phép dùng Camera, Vị trí.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Lưu ý</h2>
+    <ol>
+      <li>iPhone sẽ ghi hồ sơ là <b>Chưa được xác minh</b>. Đây là hồ sơ nội bộ, chỉ thêm biểu tượng ứng dụng, không đọc hay thay đổi dữ liệu nào khác trên máy.</li>
+      <li>Ảnh và video lưu trong Thư viện của ứng dụng. Bấm <b>Lưu vào Ảnh</b> để chép sang ứng dụng Ảnh của iPhone.</li>
+      <li>Muốn gỡ: bấm giữ biểu tượng và chọn Xóa, hoặc vào Cài đặt → Cài đặt chung → VPN &amp; Quản lý thiết bị.</li>
+    </ol>
+  </div>
+
+  <p class="hint">Không cài được hồ sơ? Mở <a class="link" href="./">ứng dụng</a> trong Safari, bấm nút Chia sẻ rồi chọn <b>Thêm vào MH chính</b>.</p>
+</main>
+<script>
+  // Hồ sơ chỉ cài được khi mở bằng Safari
+  var ua = navigator.userAgent;
+  var ios = /iPhone|iPad|iPod/.test(ua);
+  var otherApp = /CriOS|FxiOS|EdgiOS|FBAN|FBAV|Instagram|Zalo|Line\//i.test(ua);
+  if (ios && otherApp) document.getElementById('notSafari').style.display = 'block';
+</script>
+</body>
+</html>
