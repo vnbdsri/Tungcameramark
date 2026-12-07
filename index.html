@@ -39,7 +39,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--clay)}
 .frame{position:relative;background:#000;overflow:hidden;flex:none}
 #view{display:block;touch-action:none}
 #video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.quick{position:absolute;left:0;right:0;top:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .quick::-webkit-scrollbar{display:none}
 .qp{flex:none;min-height:34px;padding:7px 11px;border-radius:17px;background:rgba(0,0,0,.5);color:#fff;font-size:12px;font-weight:500;white-space:nowrap}
 .qp.on{background:#fff;color:var(--ink)}
@@ -51,21 +51,33 @@ input:focus,textarea:focus,select:focus{border-color:var(--clay)}
 .after{position:absolute;left:10px;right:10px;bottom:10px;background:var(--card);color:var(--ink);border-radius:20px;display:none;align-items:center;gap:10px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 .after img{width:48px;height:48px;object-fit:cover;border-radius:12px}
 .after .grow{flex:1;font-size:14px}
-.panel{flex:none;padding:6px 16px 8px;display:flex;flex-direction:column;align-items:center}
+.sbar{flex:none;height:112px;position:relative;display:flex;align-items:center;justify-content:center;background:#000}
+.sbar .thumb{position:absolute;left:22px;top:50%;margin-top:-24px;width:48px;height:48px}
+.sbar .arrow{position:absolute;right:22px;top:50%;margin-top:-24px}
+.sbar .arrow i{background:rgba(255,255,255,.18)}
+.sbar .arrow svg{transition:transform .2s}
+.sbar .arrow.open svg{transform:rotate(180deg)}
+.cpanel{position:absolute;left:10px;right:10px;bottom:calc(120px + env(safe-area-inset-bottom));max-height:calc(100% - 140px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;
+  background:#1E1D1B;border-radius:24px;padding:10px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;
+  opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .18s,transform .18s}
+.cpanel.open{opacity:1;transform:none;pointer-events:auto}
+.cpanel .top{width:100%;height:auto;min-height:56px}
+.mrow{width:100%;display:flex;align-items:center;justify-content:space-between}
+.mrow .sp{width:48px}
 .zooms{display:flex;gap:2px;padding:3px;border-radius:24px;background:rgba(255,255,255,.1)}
 .zb{width:36px;height:36px;border-radius:50%;font-size:12px;font-weight:500}
 .zb.on{background:rgba(255,255,255,.22);color:var(--clayLight)}
-.bottom{width:100%;display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.bottom{width:100%;display:flex;align-items:center;justify-content:space-between}
 .thumb{width:52px;height:52px;border-radius:14px;border:1.5px solid rgba(255,255,255,.35);background:#222 center/cover no-repeat}
-.shutter{width:72px;height:72px;border-radius:50%;border:4px solid #fff;display:flex;align-items:center;justify-content:center}
-.shutter i{display:block;width:58px;height:58px;border-radius:50%;background:#fff;transition:all .15s}
+.shutter{width:76px;height:76px;background:rgba(0,0,0,.25);border-radius:50%;border:4px solid #fff;display:flex;align-items:center;justify-content:center}
+.shutter i{display:block;width:60px;height:60px;border-radius:50%;background:#fff;transition:all .15s}
 .shutter.video i{background:var(--danger)}
 .shutter.recording i{background:var(--danger);width:28px;height:28px;border-radius:6px}
 .shutter.busy i{background:rgba(255,255,255,.5)}
-.modes{display:flex;gap:4px;margin-top:6px}
+.modes{display:flex;gap:4px}
 .modes button{min-height:34px;padding:7px 18px;border-radius:18px;font-size:13px;letter-spacing:1px;font-weight:500;color:rgba(255,255,255,.7)}
 .modes button.on{background:rgba(255,255,255,.16);color:var(--clayLight);font-weight:600}
-.chips{width:100%;display:flex;gap:8px;margin-top:8px}
+.chips{width:100%;display:flex;gap:8px}
 .chip{flex:1;min-width:0;min-height:38px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.85);border-radius:14px;padding:10px 12px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 
 /* ---------- Nút chung ---------- */
@@ -162,21 +174,10 @@ input[type=range]{padding:0;background:none;border:0;accent-color:var(--clay);ma
 </head>
 <body>
 <div id="app">
-  <div class="top">
-    <button class="cb" id="bSet" aria-label="Cài đặt"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></i></button>
-    <button class="ttl" id="bTpl" aria-label="Chọn mẫu watermark"><span class="t" id="tplName">Mẫu watermark</span><span class="s" id="status">Đang khởi động…</span></button>
-    <button class="cb" id="bEdit" aria-label="Chỉnh mẫu watermark"><i><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></i></button>
-  </div>
   <div class="stage" id="stage">
     <div class="frame" id="frame">
       <canvas id="view"></canvas>
       <div class="loading" id="loading"><div class="spin"></div></div>
-      <div class="quick" id="quick">
-        <button class="qp" id="bFlash">Đèn: Tắt</button>
-        <button class="qp" id="bTimer">Hẹn giờ</button>
-        <button class="qp" id="bRatio">4:3</button>
-        <button class="qp" id="bGrid">Lưới</button>
-      </div>
       <div class="rec" id="rec">● 00:00</div>
       <div class="count" id="count"></div>
       <div class="after" id="after">
@@ -187,18 +188,35 @@ input[type=range]{padding:0;background:none;border:0;accent-color:var(--clay);ma
       </div>
     </div>
   </div>
-  <div class="panel">
-    <div class="zooms" id="zooms"></div>
-    <div class="bottom">
-      <button class="thumb" id="bGal" aria-label="Mở thư viện"></button>
-      <button class="shutter" id="bShot" aria-label="Chụp ảnh"><i></i></button>
-      <button class="cb" id="bFlip" aria-label="Đổi camera trước/sau" style="width:52px;height:52px"><i style="width:52px;height:52px"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></i></button>
+  <!-- Bảng điều chỉnh: thu vào nút mũi tên, bấm mới mở ra -->
+  <div class="cpanel" id="cpanel">
+    <div class="top">
+      <button class="cb" id="bSet" aria-label="Cài đặt"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></i></button>
+      <button class="ttl" id="bTpl" aria-label="Chọn mẫu watermark"><span class="t" id="tplName">Mẫu watermark</span><span class="s" id="status">Đang khởi động…</span></button>
+      <button class="cb" id="bEdit" aria-label="Chỉnh mẫu watermark"><i><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></i></button>
     </div>
-    <div class="modes"><button id="mPhoto" class="on">ẢNH</button><button id="mVideo">VIDEO</button></div>
+    <div class="quick" id="quick">
+      <button class="qp" id="bFlash">Đèn: Tắt</button>
+      <button class="qp" id="bTimer">Hẹn giờ</button>
+      <button class="qp" id="bRatio">Toàn màn hình</button>
+      <button class="qp" id="bGrid">Lưới</button>
+    </div>
+    <div class="zooms" id="zooms"></div>
+    <div class="mrow">
+      <span class="sp"></span>
+      <div class="modes"><button id="mPhoto" class="on">ẢNH</button><button id="mVideo">VIDEO</button></div>
+      <button class="cb" id="bFlip" aria-label="Đổi camera trước/sau"><i><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></i></button>
+    </div>
     <div class="chips">
       <button class="chip" id="cProj">Dự án</button>
       <button class="chip" id="cLoc">📍 Chọn địa điểm</button>
     </div>
+  </div>
+  <!-- Dải nút chụp: ảnh vừa chụp • nút chụp • mũi tên mở bảng điều chỉnh -->
+  <div class="sbar">
+    <button class="thumb" id="bGal" aria-label="Mở thư viện"></button>
+    <button class="shutter" id="bShot" aria-label="Chụp ảnh"><i></i></button>
+    <button class="cb arrow" id="bMore" aria-label="Mở bảng điều chỉnh"><i><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></i></button>
   </div>
 </div>
 <video id="video" playsinline muted autoplay></video>

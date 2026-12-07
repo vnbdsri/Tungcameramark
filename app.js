@@ -25,7 +25,7 @@ const TEMPLATES = [
 ];
 const DEF_S = {
   templateId: 0, wm: {}, jpegQuality: 0.95, saveOriginal: false, askSave: true, shutterSound: true, showGrid: false,
-  aspect169: false, mirrorFront: false, timerSec: 0, torch: false, videoQuality: 2, recordAudio: true,
+  frameMode: 0, mirrorFront: false, timerSec: 0, torch: false, videoQuality: 2, recordAudio: true,
   time24h: true, showSeconds: false, dateFormat: 0, coordDms: false, useTrueTime: true,
   project: 'Chung', projects: ['Chung'], fixedLocationId: '', customLocations: [], front: false
 };
@@ -38,6 +38,10 @@ let S;
 try { S = Object.assign({}, DEF_S, JSON.parse(store.get('tcm_settings') || '{}')) } catch (e) { S = Object.assign({}, DEF_S) }
 if (!Array.isArray(S.projects) || !S.projects.length) S.projects = ['Chung'];
 if (!S.projects.includes(S.project)) S.project = S.projects[0];
+// Khung ảnh: 0 toàn màn hình, 1 = 4:3, 2 = 16:9 (bản cũ lưu "aspect169")
+if (![0, 1, 2].includes(S.frameMode)) S.frameMode = S.aspect169 ? 2 : 0;
+delete S.aspect169;
+const FRAME_LABELS = ['Toàn màn hình', '4:3', '16:9'];
 const saveS = () => store.set('tcm_settings', JSON.stringify(S));
 const upd = p => { Object.assign(S, p); saveS(); refreshUI() };
 const tpl = id => TEMPLATES.find(t => t.id === id) || TEMPLATES[0];
@@ -411,7 +415,7 @@ async function startCamera() {
   if (stream) stream.getTracks().forEach(t => t.stop());
   const fm = S.front ? 'user' : 'environment';
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: fm }, width: { ideal: S.aspect169 ? 3840 : 4032 }, height: { ideal: S.aspect169 ? 2160 : 3024 } } });
+    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: fm }, width: { ideal: S.frameMode !== 1 ? 3840 : 4032 }, height: { ideal: S.frameMode !== 1 ? 2160 : 3024 } } });
   } catch (e) {
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: fm } }) }
     catch (e2) { throw e2 }
@@ -441,9 +445,14 @@ function drawFrame(ctx, W, H, mirror, z) {
   ctx.drawImage(video, sx, sy, sw, sh, 0, 0, W, H);
   ctx.restore();
 }
+// Tỉ lệ khung ảnh (rộng/cao). Toàn màn hình: đúng bằng vùng camera trên màn hình, ảnh lưu ra đúng phần đang thấy
+function frameAspect() {
+  if (S.frameMode === 0) { const st = $('stage'); return (st.clientWidth && st.clientHeight) ? st.clientWidth / st.clientHeight : 9 / 16 }
+  return S.frameMode === 2 ? 9 / 16 : 3 / 4;
+}
 // Khung ngắm rộng hết chiều ngang màn hình, đúng tỉ lệ ảnh sẽ lưu
 function layoutView() {
-  const st = $('stage'), W = st.clientWidth, H = st.clientHeight, a = S.aspect169 ? 9 / 16 : 3 / 4;
+  const st = $('stage'), W = st.clientWidth, H = st.clientHeight, a = frameAspect();
   let w = W, h = W / a;
   if (h > H) { h = H; w = H * a }
   w = Math.floor(w); h = Math.floor(h);
@@ -492,7 +501,7 @@ async function capturePhoto() {
   busyShot = true; refreshUI();
   try {
     click(); flashUntil = Date.now() + 120;
-    const sn = snap(), a = S.aspect169 ? 9 / 16 : 3 / 4;
+    const sn = snap(), a = frameAspect();
     const [, , bw, bh] = srcRect(video.videoWidth, video.videoHeight, a, 1);
     const W = Math.round(bw), H = Math.round(bh);
     const c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -541,7 +550,7 @@ async function toggleVideo() {
   if (recording) { recording = null; try { mr.stop() } catch (e) { } refreshUI(); return }
   if (!video.videoWidth) return;
   if (!window.MediaRecorder || !recC.captureStream) { toast('Máy này chưa quay được video có watermark. Hãy cập nhật iOS mới nhất.', 3500); return }
-  const a = S.aspect169 ? 9 / 16 : 3 / 4;
+  const a = frameAspect();
   let [, , bw, bh] = srcRect(video.videoWidth, video.videoHeight, a, 1);
   const cap = [640, 1280, 1920, 3840][S.videoQuality] || 1920, k = Math.min(1, cap / Math.max(bw, bh));
   recC.width = Math.round(bw * k / 2) * 2; recC.height = Math.round(bh * k / 2) * 2;
@@ -604,9 +613,10 @@ function refreshUI() {
   $('bTimer').style.display = videoMode ? 'none' : '';
   $('bTimer').textContent = S.timerSec ? 'Hẹn giờ: ' + S.timerSec + ' giây' : 'Hẹn giờ';
   $('bTimer').classList.toggle('on', S.timerSec > 0);
-  $('bRatio').textContent = S.aspect169 ? '16:9' : '4:3';
+  $('bRatio').textContent = FRAME_LABELS[S.frameMode];
   $('bGrid').classList.toggle('on', S.showGrid);
-  $('quick').style.display = recording ? 'none' : 'flex';
+  if (recording) setPanel(false);   // đang quay: thu bảng lại cho thấy rõ khung hình
+  $('bMore').disabled = !!recording;
   $('mPhoto').classList.toggle('on', !videoMode); $('mVideo').classList.toggle('on', videoMode);
   const sh = $('bShot'); sh.className = 'shutter' + (videoMode ? ' video' : '') + (recording ? ' recording' : '') + (busyShot ? ' busy' : '');
   sh.setAttribute('aria-label', recording ? 'Dừng quay' : videoMode ? 'Bắt đầu quay' : 'Chụp ảnh');
@@ -623,7 +633,15 @@ function refreshThumb() {
 }
 $('bFlash').onclick = () => { upd({ torch: !S.torch }); applyTorch() };
 $('bTimer').onclick = () => upd({ timerSec: { 0: 3, 3: 5, 5: 10 }[S.timerSec] || 0 });
-$('bRatio').onclick = () => { if (!recording) { upd({ aspect169: !S.aspect169 }); layoutView() } };
+$('bRatio').onclick = () => { if (!recording) { upd({ frameMode: (S.frameMode + 1) % 3 }); layoutView() } };
+// Nút mũi tên: mở/thu bảng điều chỉnh. Chạm vào khung hình cũng thu bảng lại.
+function setPanel(open) {
+  $('cpanel').classList.toggle('open', open);
+  $('bMore').classList.toggle('open', open);
+  $('bMore').setAttribute('aria-label', open ? 'Thu bảng điều chỉnh' : 'Mở bảng điều chỉnh');
+}
+$('bMore').onclick = () => setPanel(!$('cpanel').classList.contains('open'));
+view.addEventListener('click', () => setPanel(false));
 $('bGrid').onclick = () => upd({ showGrid: !S.showGrid });
 $('bSet').onclick = () => { if (!recording) openSettings() };
 $('bTpl').onclick = () => { if (!recording) templateDialog() };
@@ -707,7 +725,7 @@ function openSettings() {
         swRow('Âm thanh khi chụp', 'shutterSound', S.shutterSound) +
         swRow('Hiện lưới căn khung', 'showGrid', S.showGrid) +
         swRow('Lật gương ảnh camera trước', 'mirrorFront', S.mirrorFront) +
-        selRow('Tỉ lệ khung hình', 'aspect169', [[0, '4:3'], [1, '16:9']], S.aspect169 ? 1 : 0) +
+        selRow('Khung ảnh', 'frameMode', FRAME_LABELS.map((l, i) => [i, l]), S.frameMode) +
         selRow('Hẹn giờ chụp', 'timerSec', [[0, 'Tắt'], [3, '3 giây'], [5, '5 giây'], [10, '10 giây']], S.timerSec)) +
       group('Ảnh',
         selRow('Chất lượng ảnh', 'jpegQuality', [[0.95, 'Cao'], [0.85, 'Vừa'], [0.7, 'Tiết kiệm']], S.jpegQuality) +
@@ -729,12 +747,12 @@ function openSettings() {
         <p class="hint" style="margin:0 0 12px">Camera chụp ảnh, quay video có in giờ, ngày, tọa độ GPS, địa chỉ, độ cao, thời tiết và ghi chú.
         Giờ in trên ảnh lấy theo giờ chuẩn Internet, không phụ thuộc giờ cài trên máy.
         Ảnh và video được giữ trong Thư viện của ứng dụng; bấm “Lưu vào Ảnh” để chép sang ứng dụng Ảnh của iPhone.</p>`);
-    const num = ['timerSec', 'jpegQuality', 'videoQuality', 'dateFormat'];
+    const num = ['timerSec', 'jpegQuality', 'videoQuality', 'dateFormat', 'frameMode'];
     el.querySelectorAll('[data-sw]').forEach(x => x.onchange = () => upd({ [x.dataset.sw]: x.checked }));
     el.querySelectorAll('[data-sel]').forEach(x => x.onchange = () => {
       const k = x.dataset.sel, v = x.value;
-      if (k === 'aspect169' || k === 'coordDms') upd({ [k]: v === '1' }); else if (num.includes(k)) upd({ [k]: +v }); else upd({ [k]: v });
-      if (k === 'aspect169') layoutView();
+      if (k === 'coordDms') upd({ [k]: v === '1' }); else if (num.includes(k)) upd({ [k]: +v }); else upd({ [k]: v });
+      if (k === 'frameMode') layoutView();
     });
     el.querySelectorAll('[data-dp]').forEach(x => x.onclick = () => {
       const p = S.projects[+x.dataset.dp], l = S.projects.filter(q => q !== p);
